@@ -116,12 +116,12 @@ if not OPEN_AI_API:
 
 llm1 = ChatOpenAI(
     model="gpt-6-luna",
-    temperature=0,
+    # temperature=0,
     api_key=OPEN_AI_API,
 )
 llm2 = ChatOpenAI(
     model="gpt-6-luna",
-    temperature=0,
+    # temperature=0,
     api_key=OPEN_AI_API,
 )
 
