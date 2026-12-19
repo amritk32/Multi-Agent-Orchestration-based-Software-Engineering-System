@@ -120,7 +120,7 @@ llm1 = ChatOpenAI(
     api_key=OPEN_AI_API,
 )
 llm2 = ChatOpenAI(
-    model="gpt-5-nano",
+    model="gpt-5-mini",
     temperature=0,
     api_key=OPEN_AI_API,
 )
