@@ -115,12 +115,12 @@ if not OPEN_AI_API:
     raise RuntimeError("OPEN_AI_API is not set in backend/.env.")
 
 llm1 = ChatOpenAI(
-    model="gpt-5-mini",
+    model="gpt-6-luna",
     temperature=0,
     api_key=OPEN_AI_API,
 )
 llm2 = ChatOpenAI(
-    model="gpt-5-mini",
+    model="gpt-6-luna",
     temperature=0,
     api_key=OPEN_AI_API,
 )
