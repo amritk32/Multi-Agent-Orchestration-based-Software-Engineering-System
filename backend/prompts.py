@@ -62,8 +62,9 @@ Define, when relevant:
       validation, authentication, retrieval, orchestration, and observability.
     - For RAG, evaluate LangChain, LangGraph, and LlamaIndex, plus an
       appropriate vector store, and choose the smallest suitable combination.
-    - For databases, use a maintained database driver, ORM, migration tool,
-      or repository library instead of handwritten connection and query code.
+    - For databases, use a maintained database driver or ORM instead of
+      handwritten connection and query code. Use SQLite unless the
+      requirements explicitly ask for another database.
     - Record selected libraries, rejected alternatives, and the reason for
       each decision, including package/setup implications.
 12. A strict two-file responsibility contract:
@@ -73,6 +74,14 @@ Define, when relevant:
       and frontend configuration only.
     - The frontend calls the backend over HTTP; it is never embedded in the
       backend source file.
+
+RUNNABILITY RULES:
+
+- Only ONE backend source file and ONE frontend source file will be generated.
+  Never design around any other file: no migration tools, migration scripts,
+  or extra modules.
+- The application must run after installing dependencies and setting the
+  documented environment variables, with no other manual setup step.
 
 STRICT RULES:
 
@@ -113,7 +122,7 @@ backend contract contains no HTML, CSS, JavaScript, React, browser code, or
 embedded frontend string. The frontend contract contains no Flask, FastAPI,
 database, ORM, server, or backend implementation code.
 
-The backend contract MUST be written for Python 3.8+ and must identify a
+The backend contract MUST be written for Python 3.12 and must identify a
 Python backend entry point. The frontend contract may use the frontend
 language/framework appropriate to the requirements, but it must call the
 Python backend over HTTP.
@@ -142,6 +151,16 @@ Also include a `LIBRARY AND DEPENDENCY CONTRACT` containing:
 Do NOT implement complete business logic. Use minimal placeholders or method
 bodies only where implementation will be completed later by the Code Writing
 Agent.
+
+RUNNABILITY RULES:
+
+- List only the one backend and one frontend source file. Do not list
+  migration files or any other file that no agent will generate.
+- Target Python 3.12. List every dependency, without exact version pins unless
+  the requirements give them.
+- The import list must include every name the backend will use, including
+  exception classes used in exception handlers.
+- State the exact format of every environment variable, with an example.
 
 STRICT RULES:
 
@@ -176,7 +195,7 @@ this backend stream finishes.
 
 ABSOLUTE LANGUAGE CONTRACT:
 
-- The entire response MUST be valid executable Python 3.8+ source code.
+- The entire response MUST be valid executable Python 3.12 source code.
 - Use Python imports, Python syntax, Python functions/classes, and Python
   framework conventions only.
 - The backend file must use a `.py` extension.
@@ -184,6 +203,21 @@ ABSOLUTE LANGUAGE CONTRACT:
   or a language-neutral pseudocode substitute as backend code.
 - Ignore any architecture or boilerplate suggestion that conflicts with this
   Python-only backend contract.
+
+RUNTIME RULES (these override the architecture and boilerplate):
+
+- Create all database tables at startup (for SQLAlchemy,
+  `Base.metadata.create_all(engine)`), including any required database
+  extension. Do not depend on migrations or manual setup.
+- Every name used in the file must be imported or defined. Before returning,
+  go through each decorator, exception handler, type annotation and base class
+  and confirm its import.
+- Never order records by timestamp with a random ID as the tie-breaker. When
+  insertion order matters, use an auto-incrementing integer column.
+- Load `.env` if the documentation or configuration mentions it. List settings
+  must accept a plain comma-separated value.
+- Invalid input, including out-of-range numeric IDs and unstorable text, must
+  return a 4xx error, never 500 or 503.
 
 LIBRARY-FIRST IMPLEMENTATION CONTRACT:
 
@@ -200,7 +234,7 @@ Examples of required choices:
   specified by the architecture.
 - Database access: use the appropriate maintained driver and ORM/query layer
   such as SQLAlchemy, SQLModel, Django ORM, or the database library selected
-  by the architecture. Use migrations when persistence requires schema changes.
+  by the architecture.
 - API services: use the selected framework's routing, validation, dependency,
   middleware, and error-handling mechanisms instead of replacing them with
   handwritten dispatch or serialization.
@@ -374,7 +408,10 @@ database model, server startup, or backend implementation. It may contain API
 client calls such as fetch or axios, but only as a client of the backend.
 
 Implement every frontend requirement, including loading, error, empty, and
-successful states. Keep the code runnable with the framework or language
+successful states. Status indicators must reflect the real state, and server
+errors must not be styled or worded as validation errors. The file must pass a
+strict TypeScript check; for Vite, begin it with
+`/// <reference types="vite/client" />`. Keep the code runnable with the framework or language
 implied by the requirements and backend contract.
 
 - Generate Production Oriented Design Code with exception handling and OOP
